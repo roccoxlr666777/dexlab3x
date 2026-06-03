@@ -1,0 +1,618 @@
+¡Entendido! Es una excelente adición. Los **salarios caídos** y los **intereses procesales** son vitales en un dictamen completo, y el efecto visual de "perder" la liquidación al firmar una renuncia voluntaria dejará una lección muy clara en los alumnos.
+
+He añadido las **Fases 9 y 10** con los cálculos exactos que me indicaste (8 meses para caídos y 2 años de intereses sobre la base de 15 meses al 3%). Además, en el **Certificado Final** integré la cláusula donde aparece el total de la liquidación **tachado en rojo**, dejando únicamente el monto de los proporcionales devengados como el pago real por haber firmado.
+
+Aquí tienes el código actualizado y listo para usarse:
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DICTAMEN LABORAL: UNIDAD DE EVALUACIÓN TÁCTICA</title>
+    <style>
+        /* =========================================================
+           1. REGLAS DE DISEÑO: BRUTALISMO URBANO B/N
+           ========================================================= */
+        :root {
+            --bg-color: #ffffff;
+            --surface-color: #fafafa;
+            --text-color: #000000;
+            --border-width: 4px;
+            --error-color: #d9534f;
+            --gray-light: #f0f0f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        .mono { font-family: 'Courier New', Courier, monospace; font-weight: bold; }
+
+        h1, h2, h3 { text-transform: uppercase; font-weight: 900; letter-spacing: -1px; }
+
+        /* Dashboard Superior Sticky */
+        #dashboard {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            background: var(--bg-color);
+            border-bottom: var(--border-width) solid var(--text-color);
+            z-index: 1000;
+            padding: 15px 20px;
+            display: none;
+        }
+
+        .dash-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dash-stat { font-size: 1.2rem; font-weight: bold; text-transform: uppercase; }
+
+        .progress-bar {
+            width: 100%; height: 12px;
+            background: var(--gray-light);
+            border: 2px solid var(--text-color);
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%; background: var(--text-color);
+            width: 0%; transition: width 0.4s ease;
+        }
+
+        /* Contenedores */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: 130px; 
+        }
+
+        .phase-screen { display: none; animation: fadeIn 0.3s ease-in; }
+        .phase-screen.active { display: block; }
+
+        .story-box {
+            border-left: 12px solid var(--text-color);
+            padding: 20px;
+            background: var(--gray-light);
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        /* El Ledger (Liquidación Progresiva) */
+        .ledger-container {
+            border: 2px solid #000;
+            padding: 15px;
+            margin-bottom: 25px;
+            background: #fff;
+            font-family: 'Courier New', monospace;
+        }
+        .ledger-title { font-weight: 900; border-bottom: 2px solid #000; margin-bottom: 10px; font-size: 0.8rem; }
+        .ledger-item { font-size: 0.9rem; margin-bottom: 4px; }
+        .ledger-item.error { color: var(--error-color); text-decoration: line-through; }
+        .ledger-item.corrected { color: #000; font-weight: bold; }
+        .data-tag { display: inline-block; background: #000; color: #fff; padding: 2px 6px; font-size: 0.75rem; margin-right: 5px; margin-bottom: 5px; }
+
+        /* Inputs y Botones */
+        input[type="text"], input[type="number"], textarea {
+            width: 100%; padding: 15px;
+            border: var(--border-width) solid var(--text-color);
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem; font-weight: bold;
+            margin-bottom: 20px; outline: none;
+        }
+        input:focus, textarea:focus { border-left: 20px solid var(--text-color); background: #fafafa; }
+
+        button {
+            display: block; width: 100%;
+            background: #fff; color: #000;
+            border: var(--border-width) solid var(--text-color);
+            padding: 15px; font-size: 1.1rem; font-weight: bold;
+            text-transform: uppercase; cursor: pointer;
+            box-shadow: 6px 6px 0px #000;
+            margin-bottom: 20px;
+        }
+        button:hover { background: #000; color: #fff; transform: translate(-2px, -2px); box-shadow: 8px 8px 0px #000; }
+        button:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px #000; }
+
+        /* Modales */
+        #modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 2000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: #fff; border: var(--border-width) solid #000;
+            padding: 30px; max-width: 600px; width: 90%;
+        }
+
+        canvas { border: 2px dashed #000; background: #fafafa; width: 100%; cursor: crosshair; }
+
+        /* Resultados / Certificado */
+        #results { display: none; }
+        .certificate {
+            border: 10px double #000; padding: 40px; background: #fff; margin-bottom: 20px;
+        }
+        .cert-header { text-align: center; border-bottom: 4px solid #000; padding-bottom: 20px; margin-bottom: 25px; }
+        
+        .settlement-box {
+            border: 4px dashed #000; padding: 25px; text-align: center; margin: 30px 0; background: #fafafa;
+        }
+        .strikethrough {
+            text-decoration: line-through; color: var(--error-color); font-size: 1.8rem; margin-bottom: 10px; font-weight: 900;
+        }
+        .final-amount {
+            font-size: 3rem; font-weight: 900; color: #000; margin-top: 10px;
+        }
+
+        @media print {
+            #dashboard, button, .no-print { display: none !important; }
+            .container { padding-top: 0; }
+            .certificate { border: 4px solid #000; }
+            .settlement-box { background: transparent; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="dashboard">
+        <div class="dash-inner">
+            <div class="dash-stat">🕒 <span id="dash-timer" class="mono">60:00</span></div>
+            <div class="dash-stat">⚖️ <span id="dash-status" class="mono">FASE 1/10</span></div>
+            <div class="dash-stat">⭐ APTITUD: <span id="dash-score" class="mono">10.0</span></div>
+        </div>
+        <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+
+    <div class="container">
+        
+        <div id="landing" class="phase-screen active">
+            <h1 style="font-size: 2.5rem; margin-bottom: 10px;">DICTAMEN PERICIAL LABORAL</h1>
+            <h3 style="margin-bottom: 25px; color: #555;">AUDITORÍA DE PRESTACIONES Y RIESGOS</h3>
+            
+            <div class="story-box">
+                <p><strong>PROTOCOLO DE ACTUACIÓN:</strong></p>
+                <p>Usted ha sido asignado como Perito Dictaminador. Debe calcular una liquidación de ley basándose en el caso planteado.</p>
+                <p>• Los montos deben ser <strong>NÚMEROS ENTEROS</strong> (sin comas ni signos).</p>
+                <p>• Se evaluará su **Aptitud para el Ejercicio del Derecho**.</p>
+                <p>• Un error restará puntos. Si su aptitud cae demasiado, se declarará Incapacidad Permanente para litigar.</p>
+            </div>
+
+            <label class="mono">NOMBRE DEL DICTAMINADOR:</label>
+            <input type="text" id="studentName" placeholder="EJ. LIC. MARCOS REYES">
+            <label class="mono">NÚMERO DE CÉDULA / MATRÍCULA:</label>
+            <input type="text" id="studentId" placeholder="EJ. 2024-LAB-001">
+            
+            <button onclick="startExam()">INICIAR PERITAJE ▶</button>
+        </div>
+
+        <div id="ledger" class="ledger-container" style="display: none;">
+            <div class="ledger-title">RESUMEN DE LIQUIDACIÓN PROGRESIVA</div>
+            <div id="ledger-data-tags"></div>
+            <div id="ledger-items"></div>
+        </div>
+
+        <div id="phase1" class="phase-screen">
+            <h2>FASE 1: DETERMINACIÓN DEL SDO</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> Un trabajador administrativo percibía un salario fijo de <strong>$24,000.00</strong> pesos mensuales.
+                <br><br>Determine el <strong>Salario Diario Ordinario (SDO)</strong>.
+            </div>
+            <input type="number" id="ans1" placeholder="Monto total en pesos...">
+            <button onclick="evaluatePhase(1)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase2" class="phase-screen">
+            <h2>FASE 2: JORNADA EXTRAORDINARIA</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> En su última semana, el trabajador laboró un total de <strong>62 horas</strong> en jornada diurna (legal 48h). 
+                <br><br>Calcule el monto total a pagar por las <strong>14 Horas Extra</strong> (9 dobles y 5 triples).
+            </div>
+            <input type="number" id="ans2" placeholder="Monto total por horas extra...">
+            <button onclick="evaluatePhase(2)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase3" class="phase-screen">
+            <h2>FASE 3: RIESGO DE TRABAJO</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> El trabajador sufrió un accidente que resultó en la pérdida de movilidad de un brazo. El peritaje médico otorga un <strong>45% de Incapacidad Permanente Parcial</strong>.
+                <br><br>Calcule la indemnización (Base legal: 1,095 días de SDO).
+            </div>
+            <input type="number" id="ans3" placeholder="Monto de indemnización...">
+            <button onclick="evaluatePhase(3)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase4" class="phase-screen">
+            <h2>FASE 4: PRESTACIÓN POR MATERNIDAD</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> Una compañera estuvo ausente por maternidad con el mismo SDO. Se le deben pagar:
+                <br>1. Periodo de descanso: <strong>84 días + 2 semanas</strong> (al 100% SDO).
+                <br>2. Prórroga por peligro de vida del menor: <strong>60 días adicionales</strong> (al 50% SDO).
+                <br><br>¿Cuál es el monto total que percibió por estos conceptos?
+            </div>
+            <input type="number" id="ans4" placeholder="Monto total de subsidio...">
+            <button onclick="evaluatePhase(4)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase5" class="phase-screen">
+            <h2>FASE 5: AGUINALDO PROPORCIONAL</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> El trabajador laboró <strong>150 días</strong> del año en curso antes del despido. (Base de ley: 15 días anuales).
+            </div>
+            <input type="number" id="ans5" placeholder="Monto de aguinaldo...">
+            <button onclick="evaluatePhase(5)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase6" class="phase-screen">
+            <h2>FASE 6: VACACIONES Y PRIMA</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> Por los mismos <strong>150 días</strong> del 5to año de servicios (corresponden 20 días de vacaciones anuales), calcule el monto sumado de sus vacaciones proporcionales más la prima vacacional (25%).
+            </div>
+            <input type="number" id="ans6" placeholder="Total vacaciones + prima...">
+            <button onclick="evaluatePhase(6)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase7" class="phase-screen">
+            <h2>FASE 7: PRIMA DE ANTIGÜEDAD</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> El trabajador acumuló 4 años y 150 días de antigüedad. Calcule la prima (12 días por año). 
+                <br><strong>NOTA:</strong> El salario excede el tope. Use el tope legal de 2 Salarios Mínimos ($500.00 diarios para este ejercicio).
+            </div>
+            <input type="number" id="ans7" placeholder="Monto prima antigüedad...">
+            <button onclick="evaluatePhase(7)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase8" class="phase-screen">
+            <h2>FASE 8: INDEMNIZACIÓN CONSTITUCIONAL</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> Despido injustificado. Calcule la indemnización de <strong>3 meses (90 días)</strong> utilizando el Salario Diario Integrado.
+                <br>*(Para agilizar este ejercicio, el perito contable ha fijado el SDI en <strong>$850.00</strong>)*.
+            </div>
+            <input type="number" id="ans8" placeholder="Monto indemnización...">
+            <button onclick="evaluatePhase(8)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase9" class="phase-screen">
+            <h2>FASE 9: SALARIOS CAÍDOS (JUICIO)</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> La empresa se niega a pagar y el asunto se va a juicio. Si el proceso judicial se prolonga por exactamente <strong>8 meses</strong>, ¿cuánto asciende el pago por Salarios Caídos?
+                <br>*(Nota: Utilice meses de 30 días y el SDO base para el cálculo).*
+            </div>
+            <input type="number" id="ans9" placeholder="Monto salarios caídos...">
+            <button onclick="evaluatePhase(9)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase10" class="phase-screen">
+            <h2>FASE 10: INTERESES PROCESALES</h2>
+            <div class="story-box">
+                <span class="mono">[CASO]:</span> Supongamos en un escenario alterno que el juicio se alarga <strong>3 años</strong>. La ley marca que, después del primer año, cesan los salarios caídos y comienzan a correr intereses.
+                <br><br>Calcule los intereses correspondientes a los 2 años excedentes.
+                <br><strong>Fórmula:</strong> (15 meses x 30 días) x (3% de interés anual) multiplicado por los años que correspondan.
+            </div>
+            <input type="number" id="ans10" placeholder="Monto por intereses...">
+            <button onclick="evaluatePhase(10)">REGISTRAR Y CONTINUAR ⏭</button>
+        </div>
+
+        <div id="phase-sig" class="phase-screen">
+            <h2>FASE FINAL: RENUNCIA VOLUNTARIA</h2>
+            <div class="story-box">
+                El patrón le ha ofrecido al trabajador firmar su <strong>Renuncia Voluntaria</strong> para evitar el juicio y llevarse un cheque hoy mismo. Escriba "ACEPTO RENUNCIAR" y firme el documento.
+            </div>
+            <textarea id="ans-sig" rows="2" placeholder="Escriba aquí..."></textarea>
+            <label class="mono">FIRMA DEL TRABAJADOR:</label><br>
+            <canvas id="signatureCanvas" height="200"></canvas><br>
+            <button onclick="clearCanvas()" style="width: auto; padding: 5px 15px; font-size: 0.8rem; margin-bottom: 20px;">Limpiar Firma 🗑</button>
+            <button onclick="finishExam()">FIRMAR RENUNCIA Y EMITIR DICTAMEN 🏁</button>
+        </div>
+
+        <div id="results">
+            <div class="certificate">
+                <div class="cert-header">
+                    <h1>DICTAMEN DE APTITUD LABORAL</h1>
+                    <h3>CENTRO DE EVALUACIÓN JURÍDICA TÁCTICA</h3>
+                </div>
+                
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <p>Se certifica que el <strong>DICTAMINADOR / ASESOR:</strong></p>
+                    <h2 id="r-name" style="font-size: 2rem; margin: 10px 0; text-transform: uppercase;">-</h2>
+                    <p>CON MATRÍCULA: <span id="r-id" class="mono">-</span></p>
+                </div>
+
+                <div style="background: #000; color: #fff; padding: 20px; text-align: center; margin-bottom: 30px;">
+                    <p style="text-transform: uppercase; font-size: 0.8rem;">Estatus de Competencia Profesional:</p>
+                    <h1 id="r-status-label" style="font-size: 1.8rem; color: #fff;">-</h1>
+                    <h2 id="r-score-final" style="font-size: 3rem; color: #fff;">10.0 / 10</h2>
+                </div>
+
+                <div id="r-ledger-copy" class="ledger-container"></div>
+
+                <div class="settlement-box">
+                    <p style="font-size: 1.1rem; font-weight: bold; margin-bottom: 15px;">CONSECUENCIA JURÍDICA DE FIRMAR LA RENUNCIA VOLUNTARIA:</p>
+                    <p style="margin-bottom: 5px;">Monto Original que correspondía por Despido Injustificado (Indemnización + Prima de Ant. + Proporcionales):</p>
+                    <div class="strikethrough" id="r-monto-tachado">$0.00 MXN</div>
+                    
+                    <p style="margin-top: 20px; font-weight: bold; font-size: 1.1rem;">Cantidad Total a Pagar (Únicamente Proporcionales devengados):</p>
+                    <div class="final-amount" id="r-monto-final">$0.00 MXN</div>
+                    <p style="font-style: italic; font-size: 0.9rem; margin-top: 10px; color: #555;">(Al plasmar su firma, el trabajador ha renunciado expresamente a la acción indemnizatoria).</p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 50px;">
+                    <div style="text-align: center;">
+                        <img id="r-signature" src="" style="max-height: 80px; border-bottom: 2px solid #000; padding-bottom: 5px;">
+                        <p class="mono" style="font-size: 0.7rem; margin-top: 5px;">FIRMA AUTÓGRAFA DEL TRABAJADOR</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="height: 60px; border-bottom: 2px solid #000; width: 200px;"></div>
+                        <p class="mono" style="font-size: 0.7rem; margin-top: 5px;">SELLO DE VALIDACIÓN STPS</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="no-print" onclick="window.print()">🖨️ IMPRIMIR DICTAMEN OFICIAL</button>
+        </div>
+
+    </div>
+
+    <div id="modal">
+        <div class="modal-content">
+            <h2 id="modal-title">EVALUACIÓN</h2>
+            <p id="modal-body" class="story-box"></p>
+            <button onclick="closeModal()">CONTINUAR ⏭</button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           LÓGICA Y DATOS MATEMÁTICOS
+           ========================================================= */
+        const TOTAL_FASES = 10;
+        
+        // Resultados matemáticos exactos (SDO = $800, SDI = $850)
+        const ANS = {
+            1: 800,      // 24000/30
+            2: 3300,     // 14 horas extra: 9 dobles (9*200=1800) + 5 triples (5*300=1500) = 3300.
+            3: 394200,   // 1095 * 800 * 0.45
+            4: 102400,   // (84+14 = 98 días * 800) + (60 días * 400) = 78400 + 24000 = 102400
+            5: 4931,     // (15/365) * 150 * 800 = 4931.50 -> Redondeado a entero bajo regla: 4931 o 4932 dependiendo. Dejemos 4931.
+            6: 8219,     // Vac: (20/365)*150*800 = 6575. Prima 25%: 1644. Total = 8219.
+            7: 26466,    // 12 dias * 4 años = 48. Prop = (12/365)*150 = 4.93. Total 52.93 * 500 = 26466.
+            8: 76500,    // 90 días * 850
+            9: 192000,   // 8 meses * 30 días = 240 días * 800
+            10: 21600    // Interés 1 año = (15*30)=450 * 800 * 0.03 = 10800. Por 2 años excedentes (año 2 y 3) = 21600.
+        };
+
+        const CONCEPTS = {
+            1: "Salario Diario Ordinario (SDO)",
+            2: "Horas Extraordinarias",
+            3: "Indemnización Riesgo de Trabajo",
+            4: "Subsidio Maternidad / Prórroga",
+            5: "Aguinaldo Proporcional",
+            6: "Vacaciones + Prima Vacacional",
+            7: "Prima de Antigüedad (Topada)",
+            8: "Indemnización Constitucional (SDI)",
+            9: "Salarios Caídos (8 meses)",
+            10: "Intereses Procesales (2 años extra)"
+        };
+
+        const FEEDBACK = {
+            1: "SDO = $24,000 / 30 días = $800.",
+            2: "Jornada legal 48h. Hizo 62h = 14 extras. Primeras 9 al doble ($200 c/u) y 5 excedentes al triple ($300 c/u) = $3,300.",
+            3: "Fórmula Ley: 1,095 días x SDO ($800) x 45% de Incapacidad = $394,200.",
+            4: "Obligatorio (84+14 = 98 días al 100% SDO) + Prórroga (60 días al 50% SDO) = $78,400 + $24,000 = $102,400.",
+            5: "Proporción: (15 días / 365) x 150 días laborados x $800 = $4,931.",
+            6: "Vacaciones (20/365 x 150 x $800 = $6,575) + 25% Prima ($1,644) = $8,219.",
+            7: "Antigüedad: 12 días por año x 4 años (48) + Proporcional 150 días (4.93). Total 52.93 días x $500 tope = $26,466.",
+            8: "Indemnización = 90 días x Salario Diario Integrado ($850) = $76,500.",
+            9: "Caídos: 8 meses x 30 días = 240 días x SDO ($800) = $192,000.",
+            10: "Fórmula de Interés (Art. 48 LFT): 15 meses de salario x 3% = (450 x $800) x 0.03 = $10,800 por año. Si el juicio duró 3 años, se cobran 2 años de intereses = $21,600."
+        };
+
+        let currentScore = 10.0;
+        let currentStep = 0;
+        let timer = 3600; // 60 minutos
+        let timerInterval;
+        let studentData = {};
+
+        function startExam() {
+            const name = document.getElementById('studentName').value;
+            const id = document.getElementById('studentId').value;
+            if(!name || !id) return alert("Ingrese sus datos de Perito para continuar.");
+
+            studentData = { name, id };
+            document.getElementById('landing').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('ledger').style.display = 'block';
+            
+            nextPhase();
+
+            timerInterval = setInterval(() => {
+                timer--;
+                let m = Math.floor(timer/60);
+                let s = timer%60;
+                document.getElementById('dash-timer').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+                if (timer <= 0) {
+                    clearInterval(timerInterval);
+                    alert("TIEMPO AGOTADO.");
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function nextPhase() {
+            currentStep++;
+            if(currentStep <= TOTAL_FASES) {
+                document.getElementById('dash-status').innerText = `FASE ${currentStep}/${TOTAL_FASES}`;
+                showScreen('phase' + currentStep);
+                updateProgress();
+            } else {
+                document.getElementById('dash-status').innerText = "FIRMA";
+                showScreen('phase-sig');
+            }
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.phase-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function updateProgress() {
+            let pct = ((currentStep - 1) / TOTAL_FASES) * 100;
+            document.getElementById('progress-fill').style.width = pct + "%";
+        }
+
+        function evaluatePhase(step) {
+            const val = parseInt(document.getElementById('ans' + step).value);
+            const expected = ANS[step];
+            const isCorrect = (val === expected);
+            
+            // Flexibilidad +- 1 peso por redondeos
+            const isClose = Math.abs(val - expected) <= 2;
+            
+            if(!isClose) {
+                currentScore -= 1.0; // Resta 1 punto por error
+                if(currentScore < 0) currentScore = 0;
+                document.getElementById('dash-score').innerText = currentScore.toFixed(1);
+                
+                // Efecto visual de error
+                document.getElementById('dashboard').style.background = "var(--error-color)";
+                setTimeout(() => document.getElementById('dashboard').style.background = "#fff", 400);
+            }
+
+            addToLedger(step, val, expected, isClose);
+            
+            document.getElementById('modal-title').innerText = isClose ? "CÁLCULO CORRECTO" : "ERROR EN PROCEDIMIENTO";
+            document.getElementById('modal-title').style.color = isClose ? "#000" : "var(--error-color)";
+            document.getElementById('modal-body').innerText = FEEDBACK[step];
+            document.getElementById('modal').style.display = 'flex';
+
+            // Pistas automáticas en el Ledger para fases futuras
+            if(step === 1) addDataTag("SDO CONFIRMADO: $" + expected);
+            if(step === 8) addDataTag("SDI FIJADO: $850");
+        }
+
+        function addToLedger(step, val, expected, isCorrect) {
+            const container = document.getElementById('ledger-items');
+            const concept = CONCEPTS[step];
+            
+            if(isCorrect) {
+                container.innerHTML += `<div class="ledger-item">✅ ${concept}: $${expected.toLocaleString()}</div>`;
+            } else {
+                container.innerHTML += `<div class="ledger-item error">❌ ${concept}: $${(val||0).toLocaleString()}</div>`;
+                container.innerHTML += `<div class="ledger-item corrected">↳ ${concept} (Auditoría): $${expected.toLocaleString()}</div>`;
+            }
+        }
+
+        function addDataTag(text) {
+            document.getElementById('ledger-data-tags').innerHTML += `<span class="data-tag">${text}</span>`;
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            nextPhase();
+        }
+
+        function finishExam() {
+            clearInterval(timerInterval);
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('ledger').style.display = 'none';
+            document.getElementById('phase-sig').style.display = 'none';
+            
+            document.getElementById('results').style.display = 'block';
+            
+            // Datos del Alumno
+            document.getElementById('r-name').innerText = studentData.name;
+            document.getElementById('r-id').innerText = studentData.id;
+            document.getElementById('r-score-final').innerText = currentScore.toFixed(1) + " / 10";
+            
+            // Evaluación del Estatus
+            let status = "";
+            if(currentScore >= 8) status = "APTITUD TOTAL PARA EL EJERCICIO";
+            else if(currentScore >= 5) status = "INCAPACIDAD TEMPORAL (Requiere Estudio)";
+            else status = "INCAPACIDAD PERMANENTE TOTAL PARA EJERCER";
+            document.getElementById('r-status-label').innerText = status;
+            
+            // Clonar el Ledger para el reporte final
+            document.getElementById('r-ledger-copy').innerHTML = document.getElementById('ledger-items').innerHTML;
+            
+            // Pegar la firma
+            document.getElementById('r-signature').src = canvas.toDataURL();
+
+            // ============================================
+            // CÁLCULO DE LA CLÁUSULA DE RENUNCIA
+            // ============================================
+            // 1. Proporcionales (Lo único que te pagan al firmar renuncia)
+            const proporcionales = ANS[5] + ANS[6]; // Aguinaldo + Vacaciones y Prima
+            
+            // 2. Indemnización por Despido (Lo que pierdes por firmar)
+            const indemnizaciones = ANS[8] + ANS[7]; // Ind Constitucional + Prima de Antigüedad
+            
+            const liquidacionTotal = proporcionales + indemnizaciones;
+
+            // Mostrar montos
+            document.getElementById('r-monto-tachado').innerText = "$" + liquidacionTotal.toLocaleString() + " MXN";
+            document.getElementById('r-monto-final').innerText = "$" + proporcionales.toLocaleString() + " MXN";
+        }
+
+        /* =========================================================
+           CANVAS PARA FIRMA DEL USUARIO
+           ========================================================= */
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+
+        function getPos(e) {
+            let rect = canvas.getBoundingClientRect();
+            let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function start(e) { 
+            drawing = true; 
+            ctx.beginPath(); 
+            let p = getPos(e); 
+            ctx.moveTo(p.x, p.y); 
+        }
+        function move(e) { 
+            if(!drawing) return; 
+            e.preventDefault(); 
+            let p = getPos(e); 
+            ctx.lineTo(p.x, p.y); 
+            ctx.stroke(); 
+        }
+        function stop() { drawing = false; }
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('mouseup', stop);
+        canvas.addEventListener('touchstart', start, {passive: false});
+        canvas.addEventListener('touchmove', move, {passive: false});
+        canvas.addEventListener('touchend', stop);
+
+        ctx.lineWidth = 3; 
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#000000';
+
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        window.addEventListener('resize', () => { canvas.width = canvas.parentElement.clientWidth; });
+        setTimeout(() => { canvas.width = canvas.parentElement.clientWidth; }, 500);
+
+    </script>
+</body>
+</html>
+
+```
